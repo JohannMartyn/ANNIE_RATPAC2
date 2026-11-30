@@ -4,7 +4,7 @@ index: "OutANNIEClusterProc",
 run_range: [0, 0],
 
 default_output_filename: "output.ntuple.root",
-include_tracking: true,
+include_tracking: false,
 include_mcparticles: true,
 include_pmthits: true,
 include_untriggered_events: true,

@@ -7,7 +7,7 @@
 #/tracking/discardParticleTrajectory opticalphoton
 
 /rat/db/set DETECTOR experiment "ANNIE"
-/rat/db/set DETECTOR geo_file "ANNIE/ANNIE_run2_config6.geo"
+/rat/db/set DETECTOR geo_file "ANNIE/ANNIE.geo"
 
 /run/initialize
 

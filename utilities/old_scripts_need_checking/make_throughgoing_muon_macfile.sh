@@ -16,7 +16,7 @@ fi
 echo "/tracking/storeTrajectory 1" > "$outfile"
 echo "/tracking/discardParticleTrajectory opticalphoton" >> "$outfile"
 echo "/rat/db/set DETECTOR experiment \"ANNIE\" " >> "$outfile"
-echo "/rat/db/set DETECTOR geo_file \"ANNIE/ANNIE_run2_config13_scan.geo\" " >> "$outfile"
+echo "/rat/db/set DETECTOR geo_file \"ANNIE/ANNIE.geo\" " >> "$outfile"
 echo "/run/initialize" >> "$outfile"
 echo "/rat/proc splitevdaq" >> "$outfile"
 echo "/rat/proclast outanniecluster" >> "$outfile"

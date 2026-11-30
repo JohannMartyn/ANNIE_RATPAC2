@@ -8,7 +8,7 @@
 /tracking/discardParticleTrajectory e-
 
 /rat/db/set DETECTOR experiment "ANNIE"
-/rat/db/set DETECTOR geo_file "ANNIE/ANNIE_run2_config12.geo"
+/rat/db/set DETECTOR geo_file "ANNIE/ANNIE.geo"
 #/rat/db/set DETECTOR gdml_file "annie_v04.gdml"
 /rat/db/load ANNIE/ANNIE_InnerStructure.geo
 /rat/db/load ANNIE/ANNIE_MRD_FACC.geo
