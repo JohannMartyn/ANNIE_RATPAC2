@@ -47,7 +47,7 @@ for f in "$CONTAINER_TAR" "${INPUT_PATH}/ANNIE_RATPAC2.tar.gz" "${SCRIPT_PATH}/R
 done
 
 echo "Submitting ${WHAT}, reflectivities $1 $2 $3 $4 $5"
-jobsub_submit -G annie --memory=4000MB --disk=10GB --expected-lifetime=2h \
+jobsub_submit -G annie --memory=4000MB --disk=10GB --expected-lifetime=3h \
         --resource-provides=usage_model=OFFSITE --site=Colorado,BNL,Caltech,Nebraska,SU-OG,Wisconsin,UCSD,MIT,Michigan,MWT2,UChicago,Hyak_CE \
         -f "$CONTAINER_TAR" \
         -f "${INPUT_PATH}/ANNIE_RATPAC2.tar.gz" \

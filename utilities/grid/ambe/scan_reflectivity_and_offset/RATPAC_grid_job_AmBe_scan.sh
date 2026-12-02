@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# RATPAC_grid_job_AmBe.sh <5 reflectivities> <Z diff in mm> <sim number>
-# RATPAC_grid_job_AmBe.sh <5 reflectivities> <port> <Z in mm> <Z diff in mm> <events> [sim number]
+# RATPAC_grid_job_AmBe_scan.sh <5 reflectivities> <Z diff in mm> <sim number>
+# RATPAC_grid_job_AmBe_scan.sh <5 reflectivities> <port> <Z in mm> <Z diff in mm> <events> [sim number]
 #   <5 reflectivities> = tyvek_wrapper_ANNIE polyethylene_white pvc_white polyethylene_black pvc_black
 #
 # Grid job for the AmBe source scan with ANNIE ratpac-two
@@ -139,7 +139,7 @@ bash utilities/ratdb/set_material_optics.sh \
 cat ratdb/ANNIE/OPTICS_ANNIE.ratdb
 
 # Third we change the naming scheme of the output files to incldue the meta data
-echo "=== Set material reflectivities"
+echo "=== Set naming scheme for the output root file"
 OUTSUFFIX="wTyvek$(fmt_refl "${TYVEK_WRAPPER_ANNIE}")_wPE$(fmt_refl "${POLYETHYLENE_WHITE}")_wPVC$(fmt_refl "${PVC_WHITE}")_bPE$(fmt_refl "${POLYETHYLENE_BLACK}")_bPVC$(fmt_refl "${PVC_BLACK}")"
 OUTPREFIX="ANNIE_AmBeSourceV2_QEx1p5"
 echo "  OUTPREFIX = ${OUTPREFIX}"

@@ -2,6 +2,15 @@
 Last changed: 30. November 2026 by Johann Martyn
 
 ANNIE simulations using ratpac-2.
+The nominal setting is that the PMTs have each an individual QE correction value, which was roughly estimated as the mean value of all 25 positions from the 2026 water AmBe campaign.
+This is not a real fit and will be improved in the future, but it should be already much better than not having any QE correction if you want to investigate reconstruction alorithm performances.
+So what is missing for water:
+- Correct QE correction per PMT with errors
+- Correct reflectivity settings for the materials
+- PMT waveform simulation and related ADCHitCalibrator, ADCHitFinder and charge normalization
+- PMT Dark noise
+- Different checks of the geometry, mostly LAPPD surfboards and correctness of Inner Steel Structure
+- MRD and FMV implementation
 
 ## Installation
 - Install ratpac-two or use a container (apptainer pull ratpac2.sif docker://ratpac/ratpac-two:main)
@@ -36,10 +45,13 @@ You can find them in utilities/ambe.
 	Regarding the 2026 water AmBe campaign: for most Ports the -38mm seems sufficient; Port-4 looks like it prefers -80mm.
 	`[sim number]` This is the number appended at the end of the root output file.
 - `run_preset_ambe_positions.sh <Z offset MC to data in mm> [sim number]`
-	This script calls `simulate_ambe_events.sh` for all 25 AmBe port positions with a pre-defined `<number of events>` for each port and height.
+	This script calls `simulate_ambe_evesdnts.sh` for all 25 AmBe port positions with a pre-defined `<number of events>` for each port and height.
 
 ## Grid utilities
 There are scripts for the large scale production of events on the grid at utilities/grid.
+Currently you would need to provide an apptainer/singularity folder for ratpac-two
+(a folder and its tarball can be found at /exp/annie/app/users/jomartyn/RATPAC2/)
+Later we should add the official ratpac-two docker to the cvmfs anniesoft
 - `ambe/RATPAC_grid_job_AmBe.sh <ZDiff in mm> <sim number>` or `<port> <Z in mm> <ZDiff in mm> <events> [sim number]`:
 	This is the grid job script for calling simulate_ambe_events.sh or run_preset_ambe_positions.sh on the script. 
 	What script is used depends on the number of arguments provided. If exactly 2 arguments are provided (`<ZDiff> <sim number>`) then run_preset_ambe_positions.sh is run on the grid; if 4 or 5 arguments are provided then simulate_ambe_events.sh is run.
@@ -54,3 +66,7 @@ In the folder ambe/scan_reflectivity_and_offset/ we have scripts used for produc
 	Same as submit_grid_job_AmBe.sh, but here you have five additional arguments, the five material reflectivities from set_material_optics.sh.
 -`ambe/scan_reflectivity_and_offset/helper_ambe_reflectivity_and_position_scan.sh`:
 	Submits automatically up to `MAXJOBS` jobs for a 6 dimensional (6 nested loops) scan of the reflectivities and source offset.
+
+## Old utilities
+There is also a folder called `old_scripts_need_checking`. This folder holds older utilties, scripts, etc which were used for a previous, differen coordinate system.
+If you need something specific feel free to take a look, but assume they are broken until fixed.

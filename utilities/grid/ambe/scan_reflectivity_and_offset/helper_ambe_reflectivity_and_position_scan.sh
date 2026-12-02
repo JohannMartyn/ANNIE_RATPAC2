@@ -57,12 +57,12 @@ submit_with_retry () {
 # ------------------------------------------------------------------------------
 # 1. Define parameter arrays to scan
 # ------------------------------------------------------------------------------
-TYVEK_WRAPPER_ANNIE=(0.90)
-POLYETHYLENE_WHITE=(0.90)
-PVC_WHITE=(0.80)
-POLYETHYLENE_BLACK=(0.40)
-PVC_BLACK=(0.40)
-AMBE_DIFF_POSITIONS=(-50) # offset to nominal position in mm
+TYVEK_WRAPPER_ANNIE=(0.40 0.90)
+POLYETHYLENE_WHITE=(0.40 0.90)
+PVC_WHITE=(0.0 0.80)
+POLYETHYLENE_BLACK=(0.0 0.40)
+PVC_BLACK=(0.0 0.40)
+AMBE_DIFF_POSITIONS=(0 -50 -100) # offset to nominal position in mm
 
 # ------------------------------------------------------------------------------
 # 2. Run the 6-parameter scan
@@ -70,21 +70,17 @@ AMBE_DIFF_POSITIONS=(-50) # offset to nominal position in mm
 
 # submit_grid_job_AmBe_scan.sh is in the same folder as this script
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-
+cd "${SCRIPT_DIR}"
 for tyvek in "${TYVEK_WRAPPER_ANNIE[@]}"; do
   for pe_white in "${POLYETHYLENE_WHITE[@]}"; do
     for pvc_white in "${PVC_WHITE[@]}"; do
       for pe_black in "${POLYETHYLENE_BLACK[@]}"; do
         for pvc_black in "${PVC_BLACK[@]}"; do
           for pos in "${AMBE_DIFF_POSITIONS[@]}"; do
-
-            pushd "${SCRIPT_DIR}" > /dev/null
-            for run_count in $(seq 1 1); do
+            for run_count in $(seq 1 30); do
                 wait_for_slot
                 submit_with_retry "$tyvek" "$pe_white" "$pvc_white" "$pe_black" "$pvc_black" "$pos" "$run_count"
             done
-            popd > /dev/null
-
           done
         done
       done
