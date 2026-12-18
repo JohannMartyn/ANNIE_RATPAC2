@@ -39,17 +39,14 @@ case $# in
     *)  usage ;;
 esac
 
-# Send the gzipped container tarball if there is one; the job script takes either.
-CONTAINER_TAR=${INPUT_PATH}/ratpac2_v4.4.0.tar.gz
-[[ -f "$CONTAINER_TAR" ]] || CONTAINER_TAR=${INPUT_PATH}/ratpac2_v4.4.0.tar
-for f in "$CONTAINER_TAR" "${INPUT_PATH}/ANNIE_RATPAC2.tar.gz" "${SCRIPT_PATH}/RATPAC_grid_job_AmBe_scan.sh"; do
+# The container comes from CVMFS (IMAGE in the job script), so only the repository is sent.
+for f in "${INPUT_PATH}/ANNIE_RATPAC2.tar.gz" "${SCRIPT_PATH}/RATPAC_grid_job_AmBe_scan.sh"; do
     [[ -f "$f" ]] || { echo "Error: $f not found"; exit 1; }
 done
 
 echo "Submitting ${WHAT}, reflectivities $1 $2 $3 $4 $5"
 jobsub_submit -G annie --memory=4000MB --disk=10GB --expected-lifetime=3h \
         --resource-provides=usage_model=OFFSITE --site=Colorado,BNL,Caltech,Nebraska,SU-OG,Wisconsin,UCSD,MIT,Michigan,MWT2,UChicago,Hyak_CE \
-        -f "$CONTAINER_TAR" \
         -f "${INPUT_PATH}/ANNIE_RATPAC2.tar.gz" \
         -d OUTPUT "$OUTPUT_FOLDER" \
         "file://${SCRIPT_PATH}/RATPAC_grid_job_AmBe_scan.sh" "$@"

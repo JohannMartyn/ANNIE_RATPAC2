@@ -30,13 +30,9 @@ ls -ltr >> ${DUMMY_OUTPUT_FILE}
 mkdir RATPAC2
 cd RATPAC2
 
-${JSB_TMP}/ifdh.sh cp -D $CONDOR_DIR_INPUT/ratpac2_v4.4.0.tar .
 ${JSB_TMP}/ifdh.sh cp -D $CONDOR_DIR_INPUT/ANNIE_RATPAC2.tar.gz .
 tar -xzf ANNIE_RATPAC2.tar.gz >> ${DUMMY_OUTPUT_FILE}
 rm ANNIE_RATPAC2.tar.gz
-
-tar -xf ratpac2_v4.4.0.tar >> ${DUMMY_OUTPUT_FILE}
-rm ratpac2_v4.4.0.tar
 
 echo "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
 echo "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
@@ -57,7 +53,7 @@ echo "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
 
 echo "start singularity" >> ${DUMMY_OUTPUT_FILE}
 singularity --version >> ${DUMMY_OUTPUT_FILE}
-singularity exec -B/srv:/srv ratpac2_v4.4.0 ANNIE_RATPAC2/run_macro.sh >> temp.log
+singularity exec -B/srv:/srv /cvmfs/singularity.opensciencegrid.org/ratpac/ratpac-two:main ANNIE_RATPAC2/run_macro.sh >> temp.log
 echo "end singularity"  >> ${DUMMY_OUTPUT_FILE}
 
 echo "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"

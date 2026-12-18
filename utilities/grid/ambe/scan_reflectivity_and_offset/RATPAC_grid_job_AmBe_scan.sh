@@ -12,16 +12,14 @@
 #   9 or 10:            utilities/ambe/simulate_ambe_events.sh <port> <Z> <ZDiff> <events> [sim number]
 #                       (one position)
 #
-# Needs both tarballs passed with -f:
-#   ratpac2_v4.4.0.tar     the container, a tarred apptainer sandbox directory
-#                          (gzipped as ratpac2_v4.4.0.tar.gz works too)
+# Needs the repository tarball passed with -f:
 #   ANNIE_RATPAC2.tar.gz   the ANNIE_RATPAC2 repository
+# The ratpac-two container is used straight from CVMFS (IMAGE below).
 #
 # Everything the job prints (container, build, simulation, errors) goes to
 # <job id>.log in the output directory.
 
-CONTAINER=ratpac2_v4.4.0           # container tarball: $CONTAINER.tar.gz or $CONTAINER.tar
-IMAGE=ratpac2_v4.4.0               # the directory the container tarball unpacks to
+IMAGE=/cvmfs/singularity.opensciencegrid.org/ratpac/ratpac-two:main   # the ratpac-two container on CVMFS
 REPO_TAR=ANNIE_RATPAC2.tar.gz
 REPO=ANNIE_RATPAC2                 # the directory REPO_TAR unpacks to
 SIMSCRIPT=utilities/ambe/simulate_ambe_events.sh             # inside REPO: one position
@@ -80,6 +78,7 @@ echo "reflectivities: tyvek_wrapper_ANNIE ${TYVEK_WRAPPER_ANNIE}, polyethylene_w
      "pvc_white ${PVC_WHITE}, polyethylene_black ${POLYETHYLENE_BLACK}, pvc_black ${PVC_BLACK}"
 
 [[ -x "$APPTAINER" ]] || fail "no apptainer at $APPTAINER (is CVMFS available on this node?)"
+[[ -d "$IMAGE" ]] || fail "no container at $IMAGE (is CVMFS available on this node?)"
 "$APPTAINER" --version
 echo "max user namespaces: $(cat /proc/sys/user/max_user_namespaces 2>/dev/null)"
 
@@ -88,16 +87,9 @@ echo "=== Unpacking"
 # this job unpacked.
 WORKDIR=$(mktemp -d "${TOPDIR}/ratpac_job.XXXXXX") || fail "cannot create a work directory in ${TOPDIR}"
 cd "$WORKDIR" || fail "cannot enter ${WORKDIR}"
-CONTAINER_TAR=${CONTAINER}.tar.gz
-[[ -f "${CONDOR_DIR_INPUT}/${CONTAINER_TAR}" ]] || CONTAINER_TAR=${CONTAINER}.tar
-# Unpack straight from the input directory (no extra copy), then free that space.
-# tar recognises a gzipped file by itself.
-tar -xf "${CONDOR_DIR_INPUT}/${CONTAINER_TAR}" || echo "WARNING: tar exit code $? for ${CONTAINER_TAR}"
-rm -f "${CONDOR_DIR_INPUT}/${CONTAINER_TAR}"
 tar -xzf "${CONDOR_DIR_INPUT}/${REPO_TAR}" || fail "cannot unpack ${REPO_TAR}"
 ls -la
 df -h .
-[[ -d "$IMAGE" ]] || fail "${CONTAINER_TAR} did not unpack to a directory '${IMAGE}' (see the listing above); set IMAGE to the directory it contains."
 cd "$REPO" || fail "${REPO_TAR} did not unpack to a directory '${REPO}'"
 [[ -f "$SCRIPT" ]] || fail "${REPO_TAR} has no ${SCRIPT}; remake the tarball from the current repository"
 
@@ -163,7 +155,7 @@ echo "=== Container: build and simulate"
 # ending in '&>/dev/null' runs in the background, so make returns before install/
 # is complete. The script gets the arguments in ARGS (set above).
 "$APPTAINER" run --cleanenv --env MAKEFLAGS=SHELL=/bin/bash \
-    --bind "$TOPDIR" --pwd "$PWD" "${WORKDIR}/${IMAGE}" \
+    --bind "$TOPDIR" --pwd "$PWD" "$IMAGE" \
     bash "$SCRIPT" "${ARGS[@]}"
 rc=$?
 echo "=== Container exit code: $rc"
@@ -178,8 +170,8 @@ else
     (( rc == 0 )) && rc=1
 fi
 
-# Clean up. Some directories of the unpacked container may be read-only.
-cd "$TOPDIR" && chmod -R u+w "$WORKDIR" 2>/dev/null
+# Clean up.
+cd "$TOPDIR"
 
 echo "=== Total size: "
 du -sh
